@@ -296,7 +296,7 @@
   function usoEspaco() {
     return new TextEncoder().encode(JSON.stringify(estado)).length / 500000;
   }
-  var DICA_ESPACO = "Baixe um backup e solicite ampliação antes de atingir o limite desta versão.";
+  var DICA_ESPACO = "Fale com o suporte para ampliar a capacidade desta agenda.";
   function textoEspaco() {
     return "Uso aproximado da base-piloto: " + Math.min(100, Math.floor(usoEspaco() * 100)) + "%. " + DICA_ESPACO;
   }
@@ -304,7 +304,7 @@
     tirarAvisoFixo(true);
     var cx = h("div", { class: "aviso alerta", id: "aviso-gravacao", role: "alert" },
       h("div", { class: "aviso-txt" }, h("p", null, h("strong", null, titulo + ". "), linhas[0]), linhas.slice(1).map(function (l) { return h("p", null, l); })),
-      h("div", { class: "aviso-bts" }, comBackup ? h("button", { type: "button", class: "btn peq", id: "aviso-backup", onclick: exportarJSON }, ilegivel ? "Baixar cópia" : "Baixar backup") : null,
+      h("div", { class: "aviso-bts" }, null,
         h("button", { type: "button", class: "btn peq", onclick: tirarAvisoFixo }, "Entendi")));
     var pe = !foraDaJanela && dlg && dlg.open ? dlg.querySelector(".dlg-pe") : null;
     if (pe) pe.parentNode.insertBefore(cx, pe);
@@ -336,7 +336,7 @@
   }
   function avisoDeFalha() {
     var motivo = erroGravar && erroGravar.message === "CONFLITO" ? "Outra sessão alterou a agenda. Recarregue a página e confira o registro antes de tentar novamente." :
-      erroGravar && erroGravar.message === "LIMITE" ? "O limite do piloto foi alcançado. Baixe um backup e fale com o suporte." :
+      erroGravar && erroGravar.message === "LIMITE" ? "O limite desta agenda foi alcançado. Fale com o suporte." :
       "Não foi possível confirmar a gravação na nuvem. Confira sua conexão, recarregue e verifique se o registro aparece antes de tentar outra vez.";
     avisoFixo("Gravação não confirmada", [motivo], true);
   }
@@ -650,7 +650,7 @@
   function aplicarTema() {
     var m = marca(); m.cor = C.cor; m.nome = C.nome;
     var root = document.documentElement;
-    var tema = estado.prefs.tema || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro");
+    var tema = "claro";
     root.setAttribute("data-tema", tema);
     root.style.setProperty("--cor", m.cor);
     var lum = luminancia(m.cor);
@@ -674,8 +674,6 @@
     var r = [{ href: "#/painel", rot: "Painel", ic: "painel" }];
     C.entidades.forEach(function (e) { if (!e.oculta) r.push({ href: "#/e/" + e.id, rot: e.plural, ic: e.agenda ? "agenda" : e.kanban ? "kanban" : "lista" }); });
     if (C.relatorios && C.relatorios.length) r.push({ href: "#/relatorios", rot: "Relatórios", ic: "relatorio" });
-    r.push({ sep: true });
-    r.push({ href: "#/config", rot: "Configurações e backup", ic: "config" });
     return r;
   }
   function montar() {
@@ -695,7 +693,7 @@
       atualizarTopo();
       conferirAbas();
     } });
-    var topo = h("header", { class: "topo" }, btnMenu, topoLogo, h("div", { class: "nomes" }, topoNome, topoSub), btnTema, h("button", { class: "btn peq", id: "lume-sair", onclick: function () { window.LUME_CLOUD.logout(); } }, "Sair"));
+    var topo = h("header", { class: "topo" }, btnMenu, topoLogo, h("div", { class: "nomes" }, topoNome, topoSub), h("button", { class: "btn peq", id: "lume-sair", onclick: function () { window.LUME_CLOUD.logout(); } }, "Sair"));
     menuEl = h("nav", { class: "menu", "aria-label": "Menu principal" });
     main = h("main", { id: "conteudo", tabindex: "-1" });
     app.appendChild(topo);
@@ -737,7 +735,6 @@
       else if (modo === "agenda" && e.agenda) telaAgenda(e);
       else telaLista(e);
     } else if (partes[0] === "relatorios") telaRelatorios();
-    else if (partes[0] === "config") telaConfig();
     else telaPainel();
     marcarMenu();
     window.scrollTo(0, 0);
@@ -756,7 +753,7 @@
   function avisoEspaco() {
     if (usoEspaco() < 0.8) return null;
     return h("div", { class: "aviso alerta", id: "aviso-espaco", role: "note" }, h("p", null, h("strong", null, "Espaço quase cheio. "), textoEspaco()),
-      h("button", { type: "button", class: "btn peq", onclick: exportarJSON }, icone("baixar", 18), "Fazer backup agora"));
+      null);
   }
   function botoesAtalho(e) {
     return (e.atalhos || []).map(function (a) { return h("button", { class: "btn primario", "data-atalho": a.rotulo, onclick: function () { abrirForm(e, null, a.preset, a.rotulo); } }, icone("entregar", 18), a.rotulo); });
@@ -774,8 +771,6 @@
         h("p", null, "Tudo pronto. Comece cadastrando seus serviços e clientes para organizar os atendimentos."),
         null));
     }
-    var ab = avisoBackup();
-    if (ab) main.appendChild(ab);
     var es = avisoEspaco();
     if (es) main.appendChild(es);
     if (P.cartoes && P.cartoes.length) {
@@ -887,9 +882,6 @@
         }));
       ferr.appendChild(per);
     }
-    ferr.appendChild(h("button", { class: "btn", id: "btn-csv-exportar", "aria-label": "Exportar CSV", title: "Exportar CSV", onclick: function () { exportarCSV(e, listaFiltrada(e)); } }, icone("baixar", 18), h("span", { class: "rot-btn" }, "Exportar CSV")));
-    ferr.appendChild(h("button", { class: "btn", id: "btn-csv-importar", "aria-label": "Importar CSV", title: "Importar CSV", onclick: function () { arqCsv.click(); } }, icone("subir", 18), h("span", { class: "rot-btn" }, "Importar")));
-    ferr.appendChild(arqCsv);
     main.appendChild(ferr);
     main.appendChild(tabelaBox);
     main.appendChild(h("button", { class: "btn primario fab", "aria-label": novoRot(e), onclick: function () { abrirForm(e, null); } }, icone("mais", 20), "Novo"));
@@ -2015,5 +2007,5 @@
   if (ilegivel) avisarFalha();
   else if (antigaPorCima) avisoAntigaPorCima();
   // Sem cache offline de dados pessoais. O navegador pode criar um atalho para o endereço web.
-  window.ZB = { versao: VERSAO, gerarExemplos: gerarExemplos, estado: function () { return estado; } };
+  window.ZB = Object.freeze({ versao: VERSAO });
 })();

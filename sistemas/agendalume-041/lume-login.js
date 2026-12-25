@@ -114,7 +114,7 @@ onAuthStateChanged(auth,async user=>{
     },()=>endSession("Não foi possível confirmar seu acesso."));
     if(launched){location.reload();return}
     launched=true;
-    await import("./app.js");
+    await import("./app.js?v=2");
     if(!ready||generation!==token)throw Error("ACESSO");
     if(!window.ZB)throw Error("INICIO");
   } catch(err) {
