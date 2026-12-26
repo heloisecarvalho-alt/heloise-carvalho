@@ -1,0 +1,1 @@
+window.PAGINA = { empresa: "Heloíse Carvalho", whatsapp: "5521974903752", mensagem: "Olá, Heloíse! Conheci a Agenda Lume para manicures e gostaria de uma demonstração e das condições.", cor: "#0F3526" };

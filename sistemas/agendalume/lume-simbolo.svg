@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Símbolo Agenda Lume">
+<rect x="3" y="3" width="90" height="90" rx="24" fill="#0F3526"/>
+<path d="M27 32h42a6 6 0 0 1 6 6v34a6 6 0 0 1-6 6H27a6 6 0 0 1-6-6V38a6 6 0 0 1 6-6zM21 45h54M34 24v15M62 24v15" fill="none" stroke="#FDFBF6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 55v13h12" fill="none" stroke="#FDFBF6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M61 49c1.3 7.3 3.9 9.8 11 11-7.1 1.2-9.7 3.7-11 11-1.3-7.3-3.9-9.8-11-11 7.1-1.2 9.7-3.7 11-11z" fill="#E9DFCC"/>
+<circle cx="61" cy="60" r="2.4" fill="#A8731F"/>
+</svg>
